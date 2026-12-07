@@ -31,8 +31,12 @@ ExecStart=/usr/bin/python3 /opt/housemon/housemon-logger.py \
     --group=${RF12_GROUP} \
     --band=${RF12_BAND}
 
-Restart=on-failure
-RestartSec=5s
+# Restart after any exit, also a clean one: on 2026-12-02 an older logger exited
+# with status 0 when the JeeLink dropped off USB, and on-failure left it stopped
+# for four days. The current logger reconnects by itself; this is the safety net.
+# 'systemctl stop' still stops it for good.
+Restart=always
+RestartSec=10s
 
 # --- Hardening ---------------------------------------------------------------
 # The logger has exactly one job: read /dev/ttyUSB0 and append to files under
